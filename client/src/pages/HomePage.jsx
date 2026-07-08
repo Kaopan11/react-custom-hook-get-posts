@@ -1,31 +1,11 @@
-import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import useGetPosts from "../hooks/useGetPosts";
 import axios from "axios";
 
 function HomePage() {
   const navigate = useNavigate();
-
-  const [posts, setPosts] = useState([]);
-  const [isError, setIsError] = useState(null);
-  const [isLoading, setIsLoading] = useState(null);
-
-  const getPosts = async () => {
-    try {
-      setIsError(false);
-      setIsLoading(true);
-      const results = await axios("http://localhost:4000/posts");
-      setPosts(results.data.data);
-      setIsLoading(false);
-    } catch (error) {
-      setIsError(true);
-    }
-  };
-
-  useEffect(() => {
-    getPosts();
-  }, []);
-
-  return (
+  const {posts,isError,isLoading} = useGetPosts();
+ return (
     <div>
       <div className="app-wrapper">
         <h1 className="app-title">Posts</h1>
@@ -55,6 +35,5 @@ function HomePage() {
       {isLoading ? <h1>Loading ....</h1> : null}
     </div>
   );
-}
-
+}  
 export default HomePage;

@@ -1,31 +1,11 @@
 import { useNavigate } from "react-router-dom";
-import { useState, useEffect } from "react";
+import useGetPosts from "../hooks/useGetPosts";
 import axios from "axios";
 
 function ViewPostPage() {
   const navigate = useNavigate();
-
-  const [posts, setPosts] = useState([]);
-  const [isError, setIsError] = useState(null);
-  const [isLoading, setIsLoading] = useState(null);
-
-  const getPosts = async () => {
-    try {
-      setIsError(false);
-      setIsLoading(true);
-      const results = await axios("http://localhost:4000/posts");
-      setPosts(results.data.data);
-      setIsLoading(false);
-    } catch (error) {
-      setIsError(true);
-    }
-  };
-
-  useEffect(() => {
-    getPosts();
-  }, []);
-
-  return (
+  const {posts,isError,isLoading} = useGetPosts();
+ return (
     <div>
       <h1>View Post Page</h1>
       <div className="view-post-container">
@@ -54,5 +34,4 @@ function ViewPostPage() {
     </div>
   );
 }
-
 export default ViewPostPage;
