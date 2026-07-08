@@ -1,29 +1,11 @@
-import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
+import useBlogPosts from "../hooks/useBlogPosts";
 
 function HomePage() {
   const navigate = useNavigate();
 
-  const [posts, setPosts] = useState([]);
-  const [isError, setIsError] = useState(null);
-  const [isLoading, setIsLoading] = useState(null);
-
-  const getPosts = async () => {
-    try {
-      setIsError(false);
-      setIsLoading(true);
-      const results = await axios("http://localhost:4000/posts");
-      setPosts(results.data.data);
-      setIsLoading(false);
-    } catch (error) {
-      setIsError(true);
-    }
-  };
-
-  useEffect(() => {
-    getPosts();
-  }, []);
+  // ใช้ custom hook แทนการเขียน useState + useEffect + axios ซ้ำใน component
+  const { posts, isLoading, isError } = useBlogPosts();
 
   return (
     <div>
@@ -51,6 +33,7 @@ function HomePage() {
           );
         })}
       </div>
+      {/* แสดงสถานะ error / loading จาก custom hook */}
       {isError ? <h1>Request failed</h1> : null}
       {isLoading ? <h1>Loading ....</h1> : null}
     </div>

@@ -1,39 +1,28 @@
-import { useNavigate } from "react-router-dom";
-import { useState, useEffect } from "react";
-import axios from "axios";
+import { useNavigate, useParams } from "react-router-dom";
+import useBlogPosts from "../hooks/useBlogPosts";
 
 function ViewPostPage() {
   const navigate = useNavigate();
+  // ดึง id จาก URL เช่น /post/view/1 → id = "1"
+  const { id } = useParams();
 
-  const [posts, setPosts] = useState([]);
-  const [isError, setIsError] = useState(null);
-  const [isLoading, setIsLoading] = useState(null);
+  // ดึง posts ทั้งหมดจาก custom hook เดียวกับหน้า Home
+  const { posts, isLoading, isError } = useBlogPosts();
 
-  const getPosts = async () => {
-    try {
-      setIsError(false);
-      setIsLoading(true);
-      const results = await axios("http://localhost:4000/posts");
-      setPosts(results.data.data);
-      setIsLoading(false);
-    } catch (error) {
-      setIsError(true);
-    }
-  };
-
-  useEffect(() => {
-    getPosts();
-  }, []);
+  // หา post ที่ตรงกับ id ใน URL (+id แปลง string เป็น number)
+  const viewedPost = posts.find((post) => post.id === +id);
 
   return (
     <div>
       <h1>View Post Page</h1>
+      {/* แสดง post ที่เลือกจาก URL */}
       <div className="view-post-container">
-        <h2>Post Title</h2>
-        <p>Content</p>
+        {/* ?. = ถ้า viewedPost ยังไม่มี (กำลังโหลด) จะไม่ error */}
+        <h2>{viewedPost?.title ?? "Post Title"}</h2>
+        <p>{viewedPost?.content ?? "Content"}</p>
       </div>
 
-      <hr />
+      {/* แสดงรายการ posts ทั้งหมดด้านล่าง */}
       <div className="show-all-posts-container">
         <h2>All Posts</h2>
         {posts.map((post) => {
@@ -41,7 +30,18 @@ function ViewPostPage() {
             <div key={post.id} className="post">
               <h1>{post.title}</h1>
               <div className="post-actions">
-                <button className="view-button">View post</button>
+                <button
+                  className="view-button"
+                  onClick={() => navigate(`/post/view/${post.id}`)}
+                >
+                  View post
+                </button>
+                <button
+                  className="edit-button"
+                  onClick={() => navigate(`/post/edit/${post.id}`)}
+                >
+                  Edit post
+                </button>
               </div>
             </div>
           );
